@@ -41,7 +41,11 @@ io.on("connection", (socket) => {
     }
 
     // Save socket id
-    usersocketmap[userId] = socket.id;
+    if (!usersocketmap[userId]) {
+    usersocketmap[userId] = new Set();
+}
+
+usersocketmap[userId].add(socket.id);
 
     // Send online users to everyone
     io.emit("getonlineUsers", Object.keys(usersocketmap));
@@ -56,46 +60,45 @@ io.on("connection", (socket) => {
     console.log(receiverId);
     console.log(senderName);
 
-        const receiverSocketId = usersocketmap[receiverId];
-        console.log(receiverSocketId);
+       const receiverSockets = usersocketmap[receiverId];
 
-        if (receiverSocketId) {
-            io.to(receiverSocketId).emit(
-                "typing",
-                senderName
-            );
-        }
+if (receiverSockets) {
+    receiverSockets.forEach((socketId) => {
+        io.to(socketId).emit("typing", senderName);
+    });
+}
 
     });
 
     socket.on("stopTyping", ({ receiverId }) => {
 
-        const receiverSocketId = usersocketmap[receiverId];
+        const receiverSockets = usersocketmap[receiverId];
 
-        if (receiverSocketId) {
-            io.to(receiverSocketId).emit(
-                "stopTyping"
-            );
-        }
-
+if (receiverSockets) {
+    receiverSockets.forEach((socketId) => {
+        io.to(socketId).emit("stopTyping");
+    });
+}
     });
 
     // =========================
     // Disconnect
     // =========================
+socket.on("disconnect", () => {
 
-    socket.on("disconnect", () => {
+    console.log("User disconnected");
 
-        console.log("User disconnected");
+    usersocketmap[userId]?.delete(socket.id);
 
+    // If no connections remain, remove the user
+    if (usersocketmap[userId]?.size === 0) {
         delete usersocketmap[userId];
+    }
 
-        io.emit(
-            "getonlineUsers",
-            Object.keys(usersocketmap)
-        );
-
-    });
+    io.emit(
+        "getonlineUsers",
+        Object.keys(usersocketmap)
+    );
 
 });
 //middleware setup
