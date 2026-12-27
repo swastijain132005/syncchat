@@ -29,11 +29,35 @@ export const usersocketmap={};//userid : socketid
 
 //socket.io connection handler 
 
+io.use((socket, next) => {
+    try {
+        const token = socket.handshake.auth.token;
+
+        if (!token) {
+            return next(new Error("Authentication required"));
+        }
+
+        const decoded = jwt.verify(
+            token,
+            process.env.JWT_SECRET
+        );
+
+        socket.userId = decoded.userId;
+
+        next();
+
+    } catch (error) {
+        next(new Error("Invalid or expired token"));
+    }
+});
+
+
+
 io.on("connection", (socket) => {
 
     console.log("A user connected");
 
-    const userId = socket.handshake.query.userId;
+    const userId = socket.userId;
 
     if (!userId) {
         console.log("User ID missing");
