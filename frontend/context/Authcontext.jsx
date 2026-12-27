@@ -28,7 +28,7 @@ export const AuthProvider = ({ children }) => {
           localStorage.setItem("token", data.token);
         }
 
-        connectSocket(data.user);
+        connectSocket(data.user,data.token);
       }
     } catch (error) {
       console.log(error);
@@ -50,7 +50,7 @@ export const AuthProvider = ({ children }) => {
 
         localStorage.setItem("token", data.token);
 
-        connectSocket(data.user);
+        connectSocket(data.user,data.token);
 
         toast.success(data.message);
         navigate("/");
@@ -109,9 +109,10 @@ export const AuthProvider = ({ children }) => {
     }
 
     const newSocket = io(import.meta.env.VITE_BACKEND_URL, {
-      query: {
-        userId: userData._id,
+      auth: {
+        token: authToken,
       },
+
     });
 
     newSocket.on("connect", () => {
