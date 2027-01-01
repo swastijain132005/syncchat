@@ -1,6 +1,5 @@
 import React, { useEffect, useRef } from "react";
 import assets from "../assets/chat-app-assets/assets.js";
-import { messagesDummyData } from "../assets/chat-app-assets/assets.js";
 import { formatMessageTime } from "../lib/utils.js";
 import { useChatContext } from "../../context/Chatcontext.jsx";
 import { useAuth } from "../../context/Authcontext.jsx";
@@ -9,7 +8,6 @@ import { useState } from "react";
 import { useAI } from "../../context/AIcontext.jsx";
 import SummaryModal from "./summarymodal.jsx";
 import ToneRewrite from "./Tonerewrite.jsx";
-import { DivideSquare } from "lucide-react";
 import MessageMenu from "./MessageMenu.jsx";
 
 const ChatContainer = () => {
